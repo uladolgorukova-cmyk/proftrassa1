@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Профтрасса: твой маршрут в будущее | Профориентационная игра</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Inter', 'Roboto', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #f3f1fc 0%, #e9e3fa 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+        }
+
+        /* основной контейнер игры */
+        .game-container {
+            max-width: 850px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(2px);
+            border-radius: 56px;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        /* шапка с прогрессом и очками */
+        .game-header {
+            background: #ffffffdd;
+            backdrop-filter: blur(8px);
+            padding: 20px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            border-bottom: 1px solid #e2d9ff;
+        }
+
+        .score-box, .level-box {
+            background: #f1edfe;
+            border-radius: 80px;
+            padding: 8px 20px;
+            font-weight: 600;
+            font-size: 1rem;
+            color: #3c2a6b;
+            box-shadow: inset 0 1px 1px #ffffff80, 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .score-box span, .level-box span {
+            font-weight: 800;
+            font-size: 1.4rem;
+            margin-left: 8px;
+            color: #6148c7;
+        }
+
+        .progress-bar-bg {
+            flex: 1;
+            min-width: 150px;
+            height: 10px;
+            background: #ded7f5;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: #7d63e6;
+            border-radius: 20px;
+            transition: width 0.35s ease;
+        }
+
+        /* основная карточка с вопросами */
+        .card {
+            padding: 32px 32px 40px;
+        }
+
+        .question-text {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1f1a2e;
+            line-height: 1.3;
+            margin-bottom: 32px;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            margin-bottom: 32px;
+        }
+
+        .option-btn {
+            background: white;
+            border: 1.5px solid #e0d9fe;
+            border-radius: 120px;
+            padding: 16px 24px;
+            font-size: 1.05rem;
+            font-weight: 500;
+            text-align: left;
+            color: #2a2742;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: #f5f2ff;
+            border-color: #b7a9f0;
+            transform: translateX(6px);
+        }
+
+        .option-prefix {
+            font-weight: 800;
+            background: #eae5ff;
+            width: 36px;
+            height: 36px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 40px;
+            color: #4c34aa;
+        }
+
+        /* кнопка далее / рестарт */
+        .next-button {
+            background: #7d63e6;
+            border: none;
+            border-radius: 60px;
+            padding: 14px 28px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: white;
+            width: 100%;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 12px;
+            box-shadow: 0 6px 0 #4d37af;
+            transform: translateY(-2px);
+        }
+        .next-button:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #4d37af;
+        }
+        .next-button:disabled {
+            background: #cbc3f0;
+            box-shadow: none;
+            transform: none;
+            cursor: not-allowed;
+        }
+
+        /* достижения и бонус */
+        .achievement-banner {
+            background: #fef9e3;
+            border-radius: 30px;
+            padding: 12px 20px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-weight: 500;
+            color: #b5721c;
+            border-left: 6px solid #f2b344;
+            font-size: 0.9rem;
+        }
+
+        .badge-earned {
+            display: inline-block;
+            background: #ffd966;
+            border-radius: 50px;
+            padding: 4px 10px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: #4a2e00;
+        }
+
+        /* финальный экран с рекомендацией */
+        .final-screen {
+            text-align: center;
+        }
+        .final-categories {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            flex-wrap: wrap;
+            margin: 24px 0;
+        }
+        .cat-card {
+            background: #f4f0ff;
+            border-radius: 32px;
+            padding: 16px 20px;
+            min-width: 120px;
+        }
+        .prof-list {
+            background: #faf9fe;
+            border-radius: 36px;
+            padding: 20px;
+            margin-top: 20px;
+            text-align: left;
+        }
+        .restart-btn {
+            background: #261e47;
+            margin-top: 28px;
+        }
+
+        @media (max-width: 600px) {
+            .card {
+                padding: 24px 20px;
+            }
+            .question-text {
+                font-size: 1.4rem;
+            }
+            .option-btn {
+                padding: 12px 18px;
+            }
+            .game-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+        footer {
+            text-align: center;
+            padding: 12px 0 20px;
+            font-size: 0.75rem;
+            color: #8f89b3;
+        }
+    </style>
+</head>
+<body>
+<div class="game-container" id="gameRoot">
+    <div class="game-header">
+        <div class="score-box">🏆 Очки: <span id="totalScore">0</span></div>
+        <div class="progress-bar-bg"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="level-box">🎯 Уровень: <span id="levelNumber">1</span>/3</div>
+    </div>
+    <div class="card" id="gameCard">
+        <!-- динамический контент -->
+    </div>
+    <footer>⭐ «Профтрасса» — найди свой путь в будущее</footer>
+</div>
+
+<script>
+    // ------------------- СЦЕНАРИЙ ИГРЫ (ПОЛНЫЙ 10 ВОПРОСОВ - 3 УРОВНЯ) -------------------
+    // Категории: "people", "data", "tech"
+    // Структура вопроса: { text: string, options: [{text, category, points}] }
+    
+    const QUESTIONS_DB = [
+        // УРОВЕНЬ 1 — Экзамен (вопросы 1–3)
+        { level: 1, text: "🧠 Первый день на Профтрассе. До сдачи отчёта осталось 20 минут, и ты понял, что выбрал неверный алгоритм. Что делаешь?",
+          options: [
+              { text: "Паникую, ищу помощи у опытного стажёра", category: "people", points: 2 },
+              { text: "Действую самостоятельно, переписываю код наугад", category: "data", points: 1 }
+          ] },
+        { level: 1, text: "🤝 Наставник дал совет, но ты не до конца понял логику. Как поступишь?",
+          options: [
+              { text: "Попрошу объяснить ещё раз, задам уточняющие вопросы", category: "people", points: 2 },
+              { text: "Попробую разобраться сам по документации", category: "data", points: 2 }
+          ] },
+        { level: 1, text: "⚙️ Во время исправления ошибки система предложила два пути решения. Твой выбор?",
+          options: [
+              { text: "Использую готовое решение от коллег (командная работа)", category: "people", points: 1 },
+              { text: "Разработаю собственный алгоритм с нуля", category: "tech", points: 3 }
+          ] },
+        
+        // УРОВЕНЬ 2 — Проект (вопросы 4–6)
+        { level: 2, text: "👥 Команда из трёх человек создаёт приложение за 2 часа. Какую роль ты возьмёшь на себя?",
+          options: [
+              { text: "Лидер — распределяю задачи, слежу за сроками", category: "people", points: 3 },
+              { text: "Аналитик — исследую требования, готовлю техзадание", category: "data", points: 3 }
+          ] },
+        { level: 2, text: "💥 В команде возник конфликт из-за выбора технологий. Твои действия?",
+          options: [
+              { text: "Выслушаю всех и помогу найти компромисс", category: "people", points: 4 },
+              { text: "Проведу A/B тестирование и выберу лучший вариант", category: "data", points: 3 }
+          ] },
+        { level: 2, text: "🔧 Код работает нестабильно, deadline приближается. Что в приоритете?",
+          options: [
+              { text: "Исправлю критические ошибки вместе с командой", category: "people", points: 2 },
+              { text: "Оптимизирую производительность самостоятельно", category: "tech", points: 4 }
+          ] },
+        
+        // УРОВЕНЬ 3 — Лабиринт ресурсов (вопросы 7–10)
+        { level: 3, text: "⏳ У тебя 100 условных единиц времени на две задачи. Первым делом?",
+          options: [
+              { text: "Изучить теорию и разобраться в концепции", category: "data", points: 10 },
+              { text: "Сразу приступить к практике", category: "tech", points: 10 }
+          ] },
+        { level: 3, text: "📚 Ты изучил теорию (или начал практику). Появляются сложности. Как поступишь?",
+          options: [
+              { text: "Попрошу помощи у команды или наставника", category: "people", points: 10 },
+              { text: "Разберусь сам, потрачу больше времени", category: "tech", points: 12 }
+          ] },
+        { level: 3, text: "🧩 В проекте осталась нерешенная проблема, но время истекает. Твоя стратегия?",
+          options: [
+              { text: "Соберу команду для мозгового штурма", category: "people", points: 8 },
+              { text: "Применю нестандартное техническое решение", category: "tech", points: 10 }
+          ] },
+        { level: 3, text: "🚀 Финальный рывок: работа почти готова, но есть риск не уложиться. Что выберешь?",
+          options: [
+              { text: "Делегирую часть задач, чтобы сдать в срок", category: "people", points: 6 },
+              { text: "Пожертвую второстепенным функционалом, но сделаю надёжно", category: "tech", points: 9 }
+          ] }
+    ];
+
+    // ----- Метаданные игры -----
+    const TOTAL_QUESTIONS = QUESTIONS_DB.length; // 10
+    let currentIndex = 0;            // индекс текущего вопроса (0-9)
+    let scores = {
+        people: 0,
+        data: 0,
+        tech: 0
+    };
+    let answered = false;             // заблокировать повторный выбор варианта
+    let achievements = [];            // список полученных достижений (названия)
+    
+    // Элементы DOM
+    const gameCard = document.getElementById('gameCard');
+    const totalScoreSpan = document.getElementById('totalScore');
+    const progressFill = document.getElementById('progressFill');
+    const levelNumberSpan = document.getElementById('levelNumber');
+    
+    // Функция обновления UI прогресса, счётчиков и уровня
+    function updateUI() {
+        // Сумма очков (все категории)
+        let total = scores.people + scores.data + scores.tech;
+        totalScoreSpan.innerText = total;
+        
+        // Прогресс выполнения вопросов
+        let percent = (currentIndex / TOTAL_QUESTIONS) * 100;
+        progressFill.style.width = `${percent}%`;
+        
+        // Текущий уровень (от 1 до 3)
+        let curLevel = currentIndex < TOTAL_QUESTIONS ? QUESTIONS_DB[currentIndex].level : 3;
+        levelNumberSpan.innerText = curLevel;
+        
+        // Достижения проверяем после каждого ответа
+        checkAchievements(total);
+    }
+    
+    // Система достижений / значков
+    function checkAchievements(totalPoints) {
+        let newAchievements = [];
+        if (totalPoints >= 30 && !achievements.includes("🔮 Стратег будущего")) {
+            newAchievements.push("🔮 Стратег будущего");
+        }
+        if (scores.people >= 15 && !achievements.includes("🤝 Мастер коммуникации")) {
+            newAchievements.push("🤝 Мастер коммуникации");
+        }
+        if (scores.data >= 15 && !achievements.includes("📊 Аналитик данных")) {
+            newAchievements.push("📊 Аналитик данных");
+        }
+        if (scores.tech >= 18 && !achievements.includes("⚙️ Инженерный гений")) {
+            newAchievements.push("⚙️ Инженерный гений");
+        }
+        if (newAchievements.length) {
+            achievements.push(...newAchievements);
+            showAchievementToast(newAchievements);
+        }
+    }
+    
+    // Всплывающее уведомление о бонусе / достижении
+    function showAchievementToast(badges) {
+        const banner = document.createElement('div');
+        banner.className = 'achievement-banner';
+        banner.innerHTML = `🏅 ДОСТИЖЕНИЕ: ${badges.join(', ')} 🎉`;
+        const oldBanner = document.querySelector('.achievement-banner');
+        if (oldBanner) oldBanner.remove();
+        gameCard.prepend(banner);
+        setTimeout(() => {
+            if(banner && banner.remove) banner.remove();
+        }, 4000);
+    }
+    
+    // Бонус: случайные усилители (иногда активируются после ответа, делают прибавку)
+    function applyRandomBonus(category) {
+        const bonusChance = Math.random() < 0.25; // 25% бонус
+        if (bonusChance) {
+            let bonusPoints = 2;
+            if (category === 'people') { scores.people += bonusPoints; }
+            else if (category === 'data') { scores.data += bonusPoints; }
+            else { scores.tech += bonusPoints; }
+            const bonusMsg = `✨ БОНУС! +${bonusPoints} к категории "${category === 'people' ? 'Люди' : category === 'data' ? 'Данные' : 'Техника'}" ✨`;
+            const bonusDiv = document.createElement('div');
+            bonusDiv.className = 'achievement-banner';
+            bonusDiv.style.background = "#e4f0e6";
+            bonusDiv.style.borderLeftColor = "#2b9348";
+            bonusDiv.innerHTML = `🎁 ${bonusMsg}`;
+            gameCard.prepend(bonusDiv);
+            setTimeout(() => bonusDiv.remove(), 2500);
+            updateUI();
+        }
+    }
+    
+    // Сохраняем прогресс в localStorage
+    function saveProgress() {
+        const progressData = {
+            currentIndex, scores, achievements, answeredFlag: answered
+        };
+        localStorage.setItem('proftrassa_save', JSON.stringify(progressData));
+    }
+    
+    // Загружаем прогресс из localStorage (при старте)
+    function loadProgress() {
+        const saved = localStorage.getItem('proftrassa_save');
+        if (saved) {
+            try {
+                const data = JSON.parse(saved);
+                currentIndex = data.currentIndex;
+                scores = data.scores;
+                achievements = data.achievements || [];
+                answered = data.answeredFlag || false;
+                updateUI();
+                if (currentIndex >= TOTAL_QUESTIONS) {
+                    renderFinalScreen();
+                } else {
+                    renderQuestion();
+                }
+                return true;
+            } catch(e) { console.warn(e); }
+        }
+        return false;
+    }
+
+    // Отображаем текущий вопрос
+    function renderQuestion() {
+        if (currentIndex >= TOTAL_QUESTIONS) {
+            renderFinalScreen();
+            return;
+        }
+        const q = QUESTIONS_DB[currentIndex];
+        const levelProgress = ((currentIndex) / TOTAL_QUESTIONS) * 100;
+        progressFill.style.width = `${levelProgress}%`;
+        
+        let optionsHtml = '';
+        const letters = ['А', 'Б'];
+        q.options.forEach((opt, idx) => {
+            optionsHtml += `
+                <button class="option-btn" data-category="${opt.category}" data-points="${opt.points}" data-idx="${idx}">
+                    <span class="option-prefix">${letters[idx]}</span>
+                    <span>${opt.text}</span>
+                </button>
+            `;
+        });
+        
+        const html = `
+            <div class="question-text">${q.text}</div>
+            <div class="options-list" id="optionsContainer">
+                ${optionsHtml}
+            </div>
+            <button class="next-button" id="nextBtnGame" disabled>✅ Дальше</button>
+        `;
+        gameCard.innerHTML = html;
+        
+        // обработчики для вариантов
+        const optionBtns = document.querySelectorAll('.option-btn');
+        const nextBtn = document.getElementById('nextBtnGame');
+        
+        function disableOptions() {
+            optionBtns.forEach(btn => btn.disabled = true);
+        }
+        
+        optionBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                if (answered) return;
+                const category = btn.dataset.category;
+                const points = parseInt(btn.dataset.points);
+                // начисляем очки
+                if (category === 'people') scores.people += points;
+                else if (category === 'data') scores.data += points;
+                else scores.tech += points;
+                
+                // Показать эффект выбора - выделить кнопку
+                btn.style.background = "#e2dcfe";
+                answered = true;
+                updateUI();
+                // активируем бонус усилитель (рандом)
+                applyRandomBonus(category);
+                disableOptions();
+                nextBtn.disabled = false;
+                saveProgress();
+            });
+        });
+        
+        nextBtn.addEventListener('click', () => {
+            if (!answered) return;
+            currentIndex++;
+            answered = false;
+            updateUI();
+            if (currentIndex >= TOTAL_QUESTIONS) {
+                renderFinalScreen();
+            } else {
+                renderQuestion();
+            }
+            saveProgress();
+        });
+    }
+    
+    // Финальный экран: статистика и рекомендация профессий
+    function renderFinalScreen() {
+        const totalPeople = scores.people;
+        const totalData = scores.data;
+        const totalTech = scores.tech;
+        
+        let topCategory = "";
+        let maxVal = Math.max(totalPeople, totalData, totalTech);
+        let recommendations = [];
+        let emoji = "";
+        
+        if (maxVal === totalPeople) {
+            topCategory = "Люди";
+            recommendations = ["Психолог", "Учитель / педагог", "HR-специалист", "Социальный работник", "Коуч"];
+            emoji = "🤝";
+        } else if (maxVal === totalData) {
+            topCategory = "Данные";
+            recommendations = ["Аналитик данных", "Программист / разработчик", "Data Scientist", "Бизнес-аналитик", "ИТ-архитектор"];
+            emoji = "📊";
+        } else {
+            topCategory = "Техника";
+            recommendations = ["Инженер-робототехник", "Технолог производства", "Специалист по кибербезопасности", "Инженер-конструктор", "Промышленный дизайнер"];
+            emoji = "⚙️";
+        }
+        
+        let achievementsHtml = "";
+        if (achievements.length > 0) {
+            achievementsHtml = `<div style="margin-top: 16px;"><span class="badge-earned">🏅 ПОЛУЧЕННЫЕ ЗНАЧКИ: ${achievements.join(' · ')}</span></div>`;
+        }
+        
+        const finalHtml = `
+            <div class="final-screen">
+                <div class="question-text" style="font-size:1.8rem;">🎉 Путь пройден!<br>Твой профессиональный профиль</div>
+                <div class="final-categories">
+                    <div class="cat-card">🤝 Люди: ${totalPeople}</div>
+                    <div class="cat-card">📊 Данные: ${totalData}</div>
+                    <div class="cat-card">⚙️ Техника: ${totalTech}</div>
+                </div>
+                <div class="prof-list">
+                    <h3>${emoji} Ведущая категория: <strong style="color:#5e44cf;">${topCategory}</strong></h3>
+                    <p style="margin: 10px 0 4px; font-weight:500;">⭐ Рекомендованные профессии:</p>
+                    <ul style="margin-left: 24px; margin-bottom: 8px;">
+                        ${recommendations.map(prof => `<li>${prof}</li>`).join('')}
+                    </ul>
+                    <p style="margin-top: 12px; font-size:0.9rem;">💡 Совет: развивай навыки в ведущей сфере, попробуй пройти стажировку или профильные курсы.</p>
+                    ${achievementsHtml}
+                </div>
+                <button class="next-button restart-btn" id="restartGameBtn">🔄 Пройти заново</button>
+                <button class="next-button" id="clearSaveBtn" style="background:#958fc9; margin-top:12px;">🗑️ Сбросить прогресс и начать новую игру</button>
+            </div>
+        `;
+        gameCard.innerHTML = finalHtml;
+        
+        document.getElementById('restartGameBtn')?.addEventListener('click', () => {
+            localStorage.removeItem('proftrassa_save');
+            resetGame();
+        });
+        document.getElementById('clearSaveBtn')?.addEventListener('click', () => {
+            localStorage.removeItem('proftrassa_save');
+            resetGame();
+        });
+    }
+    
+    function resetGame() {
+        scores = { people: 0, data: 0, tech: 0 };
+        currentIndex = 0;
+        answered = false;
+        achievements = [];
+        updateUI();
+        renderQuestion();
+        saveProgress();
+    }
+    
+    // инициализация: попытка загрузить сохранение или начать с нуля
+    function initGame() {
+        const loaded = loadProgress();
+        if (!loaded || currentIndex >= TOTAL_QUESTIONS) {
+            // если сохранения нет, либо финал уже, начинаем сначала
+            if (!loaded) {
+                scores = { people: 0, data: 0, tech: 0 };
+                currentIndex = 0;
+                answered = false;
+                achievements = [];
+                updateUI();
+                renderQuestion();
+                saveProgress();
+            } else if (currentIndex >= TOTAL_QUESTIONS) {
+                renderFinalScreen();
+            } else {
+                renderQuestion();
+            }
+        } else {
+            // уже загружено состояние, отрисовать вопрос
+            if (currentIndex < TOTAL_QUESTIONS) renderQuestion();
+            else renderFinalScreen();
+        }
+    }
+    
+    initGame();
+</script>
+</body>
+</html>
